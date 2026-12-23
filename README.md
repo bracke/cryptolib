@@ -37,6 +37,7 @@ Do not run plain system `gnat*`, `gnatmake`, `gnatls`, `gnatprove`,
 | `CryptoLib.UMAC` | UMAC-64/128 (RFC 4418) |
 | `CryptoLib.Bcrypt_PBKDF` | bcrypt-PBKDF (OpenSSH key derivation) |
 | `CryptoLib.Ciphers` | AES-128/192/256 (CTR/CBC/GCM), 3DES, RC2 |
+| `CryptoLib.RC4` | RC4, for reading legacy formats only (PDF security revisions 2-4); broken, never for new data |
 | `CryptoLib.ChaCha20_Poly1305` | ChaCha20-Poly1305, both constructions: `Seal`/`Open` are the OpenSSH transport framing, `Seal_AEAD`/`Open_AEAD` are RFC 8439's standard AEAD (one 32-byte key, 96-bit nonce, additional data) |
 | `CryptoLib.Curve25519` | X25519 key agreement |
 | `CryptoLib.MLDSA` | ML-DSA (FIPS 204) post-quantum signatures — keygen, sign and verify, all three parameter sets |

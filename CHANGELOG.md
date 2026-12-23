@@ -14,6 +14,9 @@ commits; each of those says what it changed.
 
 ### Added
 
+- `CryptoLib.RC4`, the RC4 cipher, for decrypting legacy formats such as PDF's
+  standard security handler revisions 2 to 4. Broken and not constant-time;
+  never for new data.
 - Argon2: `Verify`, so the recommended password hash can be checked without a
   caller writing its own comparison, and the PHC string encoding beside it.
 - The ECDSA DER signature encoder and decoder.

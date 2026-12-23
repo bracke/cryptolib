@@ -6,6 +6,7 @@ with Interfaces;
 with System;
 with CryptoLib.ASN1;
 with CryptoLib.PEM;
+with CryptoLib.RC4;
 with CryptoLib.X509;
 with CryptoLib.X509.Certificates;
 with CryptoLib.X509.Extensions;
@@ -88,6 +89,63 @@ package body Tests_Ciphers is
       Check (Status = CryptoLib.Errors.Ok, "ZIP AES CTR decrypt status");
       Check (Round = Plain, "ZIP AES CTR roundtrip");
    end Check_ZIP_AES_CTR_Roundtrip;
+
+   --  RC4: RFC 6229's keystreams at offsets 0 and 16 for a 40-bit and a
+   --  128-bit key (the 128-bit key also at offset 4096, from OpenSSL's
+   --  legacy provider), the published "Key"/"Wiki"/"Secret" examples, and
+   --  the refusals of a bad key or output length.
+   procedure Check_RC4 is
+      function Keystream (Key : String; Skip, Length : Natural) return Ada.Streams.Stream_Element_Array is
+         Zero   : constant Ada.Streams.Stream_Element_Array (1 .. Ada.Streams.Stream_Element_Offset (Skip + Length)) :=
+           [others => 0];
+         Output : Ada.Streams.Stream_Element_Array (Zero'Range);
+         Status : constant CryptoLib.Errors.Status := CryptoLib.RC4.Apply (Bytes_From_Hex (Key), Zero, Output);
+      begin
+         Check (Status = CryptoLib.Errors.Ok, "RC4 keystream status");
+         return Output (Output'First + Ada.Streams.Stream_Element_Offset (Skip) .. Output'Last);
+      end Keystream;
+
+      procedure Example (Key, Plain, Expected : String) is
+         Input  : constant Ada.Streams.Stream_Element_Array := Bytes_From_String (Plain);
+         Output : Ada.Streams.Stream_Element_Array (Input'Range);
+         Back   : Ada.Streams.Stream_Element_Array (Input'Range);
+      begin
+         Check (CryptoLib.RC4.Apply (Bytes_From_String (Key), Input, Output) = CryptoLib.Errors.Ok,
+                "RC4 " & Key & " status");
+         Check (Output = Bytes_From_Hex (Expected), "RC4 " & Key & " / " & Plain);
+         Check (CryptoLib.RC4.Apply (Bytes_From_String (Key), Output, Back) = CryptoLib.Errors.Ok,
+                "RC4 " & Key & " decrypt status");
+         Check (Back = Input, "RC4 " & Key & " decrypts what it encrypted");
+      end Example;
+
+      Short  : Ada.Streams.Stream_Element_Array (1 .. 2) := [others => 7];
+      Long   : constant Ada.Streams.Stream_Element_Array (1 .. CryptoLib.RC4.Max_Key_Length + 1) := [others => 1];
+      Empty  : constant Ada.Streams.Stream_Element_Array (1 .. 0) := [];
+      Three  : constant Ada.Streams.Stream_Element_Array (1 .. 3) := [1, 2, 3];
+      Nothing : Ada.Streams.Stream_Element_Array (1 .. 0);
+   begin
+      Check (Keystream ("0102030405", 0, 32) = Bytes_From_Hex
+               ("b2396305f03dc027ccc3524a0a1118a86982944f18fc82d589c403a47a0d0919"),
+             "RFC 6229 40-bit key, offsets 0 and 16");
+      Check (Keystream ("0102030405060708090a0b0c0d0e0f10", 0, 32) = Bytes_From_Hex
+               ("9ac7cc9a609d1ef7b2932899cde41b975248c4959014126a6e8a84f11d1a9e1c"),
+             "RFC 6229 128-bit key, offsets 0 and 16");
+      Check (Keystream ("0102030405060708090a0b0c0d0e0f10", 4096, 16) =
+               Bytes_From_Hex ("a36a4c301ae8ac13610ccbc12256cacc"),
+             "128-bit key at offset 4096");
+      Example ("Key", "Plaintext", "bbf316e8d940af0ad3");
+      Example ("Wiki", "pedia", "1021bf0420");
+      Example ("Secret", "Attack at dawn", "45a01f645fc35b383552544b9bf5");
+      Check (CryptoLib.RC4.Apply (Three, Empty, Nothing) = CryptoLib.Errors.Ok, "RC4 of nothing");
+      Check (CryptoLib.RC4.Apply (Empty, Three (1 .. 2), Short) = CryptoLib.Errors.Authentication_Failed
+             and then Short = [0, 0], "an empty RC4 key is refused and the output zeroed");
+      Short := [others => 7];
+      Check (CryptoLib.RC4.Apply (Long, Three (1 .. 2), Short) = CryptoLib.Errors.Authentication_Failed
+             and then Short = [0, 0], "a 257-byte RC4 key is refused");
+      Short := [others => 7];
+      Check (CryptoLib.RC4.Apply (Three, Three, Short) = CryptoLib.Errors.Authentication_Failed
+             and then Short = [0, 0], "a short RC4 output is refused");
+   end Check_RC4;
 
    procedure Check_RC2_40_CBC_Decrypt is
       Key    : constant Ada.Streams.Stream_Element_Array (1 .. 5) :=
@@ -974,6 +1032,7 @@ package body Tests_Ciphers is
    --  AUnit routine wrappers. Each check is a test of its own, so a
    --  failure reports the check that failed and the rest still run.
    procedure Run_Check_ZIP_AES_CTR_Roundtrip (Item : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Run_Check_RC4 (Item : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Run_Check_RC2_40_CBC_Decrypt (Item : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Run_Check_AES_256_CBC_Raw_Roundtrip (Item : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Run_Check_AES_CBC_Raw_Rejects_Bad_Sizes (Item : in out AUnit.Test_Cases.Test_Case'Class);
@@ -994,6 +1053,12 @@ package body Tests_Ciphers is
    begin
       Check_ZIP_AES_CTR_Roundtrip;
    end Run_Check_ZIP_AES_CTR_Roundtrip;
+
+   procedure Run_Check_RC4 (Item : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (Item);
+   begin
+      Check_RC4;
+   end Run_Check_RC4;
 
    procedure Run_Check_RC2_40_CBC_Decrypt (Item : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (Item);
@@ -1083,6 +1148,7 @@ package body Tests_Ciphers is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (Item, Run_Check_ZIP_AES_CTR_Roundtrip'Access, "zip aes ctr roundtrip");
+      Register_Routine (Item, Run_Check_RC4'Access, "rc4 legacy cipher");
       Register_Routine (Item, Run_Check_RC2_40_CBC_Decrypt'Access, "rc2 40 cbc decrypt");
       Register_Routine (Item, Run_Check_AES_256_CBC_Raw_Roundtrip'Access, "aes 256 cbc raw roundtrip");
       Register_Routine (Item, Run_Check_AES_CBC_Raw_Rejects_Bad_Sizes'Access, "aes cbc raw rejects bad sizes");
