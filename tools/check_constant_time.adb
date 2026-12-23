@@ -303,9 +303,14 @@ begin
         ("cryptolib__ciphers__sub_word", 0, "branchless outright");
 
       --  GHASH runs on the GCM authentication subkey, so its multiply is on
-      --  secret input; the one jump is the loop counter over 128 bits.
+      --  secret input; the one jump is the loop counter over 128 bits. The
+      --  portable multiply is kept out of line (No_Inline) so that it can be
+      --  counted apart from GHASH_Multiply, whose one branch dispatches to
+      --  PCLMULQDQ on a processor capability fixed at elaboration. The
+      --  release build inlines that dispatcher into its callers, so it is not
+      --  listed: this refuses to vouch for what it cannot see.
       Require_Within
-        ("cryptolib__ciphers__ghash_multiply", 1, "one loop counter");
+        ("cryptolib__ciphers__ghash_multiply_portable", 1, "one loop counter");
 
       --  sntrup761 replaced mod and hardware division with Barrett
       --  multiply-shift; what is left in each is a GNAT range check that

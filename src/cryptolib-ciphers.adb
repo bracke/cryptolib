@@ -2454,7 +2454,14 @@ package body CryptoLib.Ciphers is
       end loop;
    end Shift_Left_One;
 
-   function GHASH_Multiply
+   --  The portable GHASH product. Kept out of line so the constant-time gate
+   --  can hold it, apart from the processor dispatch, to its own budget.
+   function GHASH_Multiply_Portable
+     (Left_Value : Counter_Block; Right_Value : Counter_Block)
+      return Counter_Block
+     with No_Inline;
+
+   function GHASH_Multiply_Portable
      (Left_Value : Counter_Block; Right_Value : Counter_Block)
       return Counter_Block
    is
@@ -2464,9 +2471,6 @@ package body CryptoLib.Ciphers is
       X_Mask  : Byte;
       R_Mask  : Byte;
    begin
-      if Hardware_Ready then
-         return CryptoLib.Ciphers.Hardware.Multiply (Left_Value, Right_Value);
-      end if;
       --  Constant-time: no data-dependent branches.  GHASH runs on the secret
       --  authentication subkey H, so branch timing would leak it (GCM forgery).
       --  Process X most-significant bit first; masks replace the conditionals.
@@ -2485,6 +2489,18 @@ package body CryptoLib.Ciphers is
          Shift_Left_One (X_Value);
       end loop;
       return Z_Value;
+   end GHASH_Multiply_Portable;
+
+   --  Hardware_Ready is fixed when the library is elaborated from the
+   --  processor's capabilities, so this branch depends on no secret.
+   function GHASH_Multiply
+     (Left_Value : Counter_Block; Right_Value : Counter_Block)
+      return Counter_Block is
+   begin
+      if Hardware_Ready then
+         return CryptoLib.Ciphers.Hardware.Multiply (Left_Value, Right_Value);
+      end if;
+      return GHASH_Multiply_Portable (Left_Value, Right_Value);
    end GHASH_Multiply;
 
    procedure GHASH_Update

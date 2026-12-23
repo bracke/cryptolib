@@ -51,3 +51,12 @@ commits; each of those says what it changed.
 ## Releasing
 
 No procedure yet.
+
+### Fixed
+
+- The constant-time gate failed on `ghash_multiply`: the PCLMULQDQ dispatch
+  added with the hardware path is a second conditional jump, over the
+  routine's budget of one. The portable multiply is now its own out-of-line
+  routine, `GHASH_Multiply_Portable`, held to the one jump of its loop; the
+  dispatch branches on a processor capability fixed at elaboration, not on a
+  secret.
