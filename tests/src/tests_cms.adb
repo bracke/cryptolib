@@ -136,6 +136,20 @@ package body Tests_CMS is
       Check (Verify (CMS_Vectors.RSA_BER) = CMS.Valid, "BER-encoded signature verifies");
 
       declare
+         Status : CryptoLib.ASN1.Errors.Decode_Status;
+         Signer : constant X509C.Certificate :=
+           X509C.Decode_DER (Hex (CMS_Vectors.Ed25519_Signer), CryptoLib.ASN1.Default_Limits, Status);
+      begin
+         Check (Status = CryptoLib.ASN1.Errors.Ok, "Ed25519 signer certificate decodes");
+         Check (CMS.Verify_Signer
+                  (Decoded (CMS_Vectors.Ed25519_SHA512), 1, Hex (CMS_Vectors.Ed25519_SHA512_Content_Digest), Signer)
+                = CMS.Valid, "Ed25519 with SHA-512 verifies");
+         Check (CMS.Verify_Signer
+                  (Decoded (CMS_Vectors.Ed25519_SHA256), 1, Hex (CMS_Vectors.Ed25519_SHA256_Content_Digest), Signer)
+                = CMS.Algorithm_Mismatch, "Ed25519 with another digest than SHA-512 is refused (RFC 8419)");
+      end;
+
+      declare
          Attached : constant CMS.Signed_Data := Decoded (CMS_Vectors.RSA_Attached);
       begin
          Check (CMS.Verify_Signer

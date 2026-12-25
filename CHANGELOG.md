@@ -16,7 +16,9 @@ commits; each of those says what it changed.
 
 - `CryptoLib.CMS`, CMS SignedData (RFC 5652) in DER or BER, with signer
   verification from the content's digest, and `CryptoLib.Timestamps`, RFC 3161
-  time-stamp tokens. For PDF signatures and document time stamps.
+  time-stamp tokens. For PDF signatures and document time stamps. An Ed25519
+  signer must name SHA-512 as its digest (RFC 8419 3.1); another digest is
+  refused as `Algorithm_Mismatch`.
 - `CryptoLib.RSA.Verify_PKCS1_V1_5_Digest`, `CryptoLib.ECDSA.Verify_Digest`
   and `CryptoLib.X509.Signatures.Verify_Digest_With_Key`: verification from a
   digest the caller took, SHA-1 included for legacy signatures.

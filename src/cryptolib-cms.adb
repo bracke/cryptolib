@@ -1053,7 +1053,9 @@ package body CryptoLib.CMS is
       elsif Same (Data, OID, OIDs.RSASSA_PSS) then
          Kind := PSS;
       elsif Same (Data, OID, OIDs.Ed25519) then
+         --  RFC 8419 3.1: with signed attributes, Ed25519 uses SHA-512.
          Kind := EdDSA;
+         Digest := SHA512;
       end if;
    end Classify;
 
