@@ -74,6 +74,8 @@ Do not run plain system `gnat*`, `gnatmake`, `gnatls`, `gnatprove`,
 | `CryptoLib.X509.CRLs` | revocation lists: decode, verify the issuer's signature, look a serial up, and read when it was revoked and why |
 | `CryptoLib.OCSP` | OCSP requests and responses, including responder authorisation |
 | `CryptoLib.X509.Revocation` | ask a CRL or an OCSP response about a certificate, freshness included |
+| `CryptoLib.CMS` | CMS SignedData (RFC 5652), DER or BER: signers, signed and unsigned attributes, carried certificates and CRLs; verify a signer from the content's digest, so detached and very large content costs nothing to check |
+| `CryptoLib.Timestamps` | RFC 3161 time-stamp tokens: imprint, generation time, serial, policy, nonce; verify a token against the stamped digest and a time-stamping certificate |
 | `CryptoLib.X509.Path_Building` | search for a path to a trust anchor, skipping paths that cannot carry the policies; proposes, never concludes |
 | `CryptoLib.Certificates` | X.509: local CA, server/client/email issuance, CSR signing, issuance and CA creation for a key you already hold (which is how RSA certificates are issued and how an RSA CA signs, with PKCS#1 v1.5 or RSASSA-PSS), PKCS#12, fingerprints; generated keys are Ed25519, P-256/P-384 or Ed448; issued certificates carry a random serial, a validity window from the clock, and key identifiers |
 | `CryptoLib.Errors`, `CryptoLib.Buffers`, `CryptoLib.Fingerprints` | status codes, packet buffers, key fingerprints |

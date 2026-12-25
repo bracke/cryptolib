@@ -12,6 +12,7 @@ with Tests_Runtime;
 with Tests_Key_Exchange;
 with Tests_Hashes;
 with Tests_X509_Revocation;
+with Tests_CMS;
 
 package body Tests_Suite is
 
@@ -29,6 +30,7 @@ package body Tests_Suite is
    type Tests_Key_Exchange_Access is access all Tests_Key_Exchange.Test_Case;
    type Tests_Hashes_Access is access all Tests_Hashes.Test_Case;
    type Tests_X509_Revocation_Access is access all Tests_X509_Revocation.Test_Case;
+   type Tests_CMS_Access is access all Tests_CMS.Test_Case;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -101,6 +103,11 @@ package body Tests_Suite is
       end;
       declare
          Item : constant Tests_X509_Revocation_Access := new Tests_X509_Revocation.Test_Case;
+      begin
+         AUnit.Test_Suites.Add_Test (Result, Item);
+      end;
+      declare
+         Item : constant Tests_CMS_Access := new Tests_CMS.Test_Case;
       begin
          AUnit.Test_Suites.Add_Test (Result, Item);
       end;

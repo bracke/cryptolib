@@ -206,6 +206,10 @@ package body CryptoLib.X509.Extensions is
                     (Data, Purpose, OID_Table.EKU_OCSP_Signing)
             then
                Result.OCSP_Signing := True;
+            elsif OID_Table.Matches
+                    (Data, Purpose, OID_Table.EKU_Time_Stamping)
+            then
+               Result.Time_Stamping := True;
             elsif OID_Table.Matches (Data, Purpose, OID_Table.EKU_Any) then
                Result.Any_Purpose := True;
             else

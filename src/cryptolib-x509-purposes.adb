@@ -42,6 +42,7 @@ package body CryptoLib.X509.Purposes is
          when Code_Signing          => return Usage.Code_Signing;
          when Email_Protection      => return Usage.Email_Protection;
          when OCSP_Signing          => return Usage.OCSP_Signing;
+         when Time_Stamping         => return Usage.Time_Stamping;
          when Certificate_Authority =>
             --  Issuing certificates is governed by basic constraints and
             --  keyCertSign, not by an extended key usage. A CA that names
@@ -80,7 +81,7 @@ package body CryptoLib.X509.Purposes is
               or else Usage.Key_Encipherment
               or else Usage.Key_Agreement;
 
-         when OCSP_Signing =>
+         when OCSP_Signing | Time_Stamping =>
             return Usage.Digital_Signature or else Usage.Non_Repudiation;
 
          when Certificate_Authority =>

@@ -14,6 +14,15 @@ commits; each of those says what it changed.
 
 ### Added
 
+- `CryptoLib.CMS`, CMS SignedData (RFC 5652) in DER or BER, with signer
+  verification from the content's digest, and `CryptoLib.Timestamps`, RFC 3161
+  time-stamp tokens. For PDF signatures and document time stamps.
+- `CryptoLib.RSA.Verify_PKCS1_V1_5_Digest`, `CryptoLib.ECDSA.Verify_Digest`
+  and `CryptoLib.X509.Signatures.Verify_Digest_With_Key`: verification from a
+  digest the caller took, SHA-1 included for legacy signatures.
+- The time-stamping purpose: `Extended_Key_Usage.Time_Stamping` and
+  `Certificate_Purpose'(Time_Stamping)`, and the CMS, RFC 3161 and legacy
+  SHA-1 signature OIDs in `CryptoLib.ASN1.OIDs`.
 - `CryptoLib.RC4`, the RC4 cipher, for decrypting legacy formats such as PDF's
   standard security handler revisions 2 to 4. Broken and not constant-time;
   never for new data.

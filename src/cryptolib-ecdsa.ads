@@ -209,6 +209,30 @@ package CryptoLib.ECDSA is
       S_Bytes       : Ada.Streams.Stream_Element_Array)
       return CryptoLib.Errors.Status;
 
+   --  Verify an ECDSA signature given the digest of the signed message.
+   --
+   --  For a caller that hashed the message itself, as one does a message too
+   --  large to hold, or under a digest this package does not name: a CMS
+   --  signature's content digest (RFC 5652 5.4), SHA-1 included. The digest
+   --  is used as ECDSA uses one, its leftmost bits up to the order's width.
+   --  Which digest it is, and whether that digest is strong enough, is the
+   --  caller's to know: nothing here can tell.
+   --  @param Curve which curve the public point is on
+   --  @param Digest_Bytes the digest of the signed message
+   --  @param Public_Point 16#04#, then X and Y, each as wide as the curve
+   --  @param R_Bytes the signature component r, as wide as the curve
+   --  @param S_Bytes the signature component s, as wide as the curve
+   --  @return Ok when the signature is that key's over a message with that
+   --          digest, Authentication_Failed when it is not, Handshake_Failed
+   --          on a wrong-length input or an empty digest
+   function Verify_Digest
+     (Curve         : Curve_Id;
+      Digest_Bytes  : Ada.Streams.Stream_Element_Array;
+      Public_Point  : Ada.Streams.Stream_Element_Array;
+      R_Bytes       : Ada.Streams.Stream_Element_Array;
+      S_Bytes       : Ada.Streams.Stream_Element_Array)
+      return CryptoLib.Errors.Status;
+
    --  The public point a private scalar implies, on any supported curve.
    --
    --  Offered for every curve because deciding whether a private key belongs

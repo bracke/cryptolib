@@ -122,6 +122,9 @@ package CryptoLib.ASN1.OIDs is
    EKU_OCSP_Signing : constant Octets :=
      [16#2B#, 16#06#, 16#01#, 16#05#, 16#05#, 16#07#, 16#03#, 16#09#];
 
+   EKU_Time_Stamping : constant Octets :=
+     [16#2B#, 16#06#, 16#01#, 16#05#, 16#05#, 16#07#, 16#03#, 16#08#];
+
    --  2.5.29.37.0
    EKU_Any : constant Octets := [16#55#, 16#1D#, 16#25#, 16#00#];
 
@@ -172,6 +175,45 @@ package CryptoLib.ASN1.OIDs is
      [16#2A#, 16#86#, 16#48#, 16#86#, 16#F7#, 16#0D#, 16#01#, 16#07#, 16#01#];
    PKCS7_Encrypted_Data : constant Octets :=
      [16#2A#, 16#86#, 16#48#, 16#86#, 16#F7#, 16#0D#, 16#01#, 16#07#, 16#06#];
+
+   --  CMS (RFC 5652): the SignedData content type and the attributes its
+   --  signer infos carry.
+   PKCS7_Signed_Data : constant Octets :=
+     [16#2A#, 16#86#, 16#48#, 16#86#, 16#F7#, 16#0D#, 16#01#, 16#07#, 16#02#];
+   Content_Type_Attribute : constant Octets :=
+     [16#2A#, 16#86#, 16#48#, 16#86#, 16#F7#, 16#0D#, 16#01#, 16#09#, 16#03#];
+   Message_Digest_Attribute : constant Octets :=
+     [16#2A#, 16#86#, 16#48#, 16#86#, 16#F7#, 16#0D#, 16#01#, 16#09#, 16#04#];
+   Signing_Time_Attribute : constant Octets :=
+     [16#2A#, 16#86#, 16#48#, 16#86#, 16#F7#, 16#0D#, 16#01#, 16#09#, 16#05#];
+
+   --  ESS signing-certificate attributes (RFC 2634, RFC 5035).
+   Signing_Certificate_Attribute : constant Octets :=
+     [16#2A#, 16#86#, 16#48#, 16#86#, 16#F7#, 16#0D#, 16#01#, 16#09#, 16#10#,
+      16#02#, 16#0C#];
+   Signing_Certificate_V2_Attribute : constant Octets :=
+     [16#2A#, 16#86#, 16#48#, 16#86#, 16#F7#, 16#0D#, 16#01#, 16#09#, 16#10#,
+      16#02#, 16#2F#];
+
+   --  RFC 3161: the time-stamp token attribute and the TSTInfo content type.
+   Time_Stamp_Token_Attribute : constant Octets :=
+     [16#2A#, 16#86#, 16#48#, 16#86#, 16#F7#, 16#0D#, 16#01#, 16#09#, 16#10#,
+      16#02#, 16#0E#];
+   TST_Info_Content : constant Octets :=
+     [16#2A#, 16#86#, 16#48#, 16#86#, 16#F7#, 16#0D#, 16#01#, 16#09#, 16#10#,
+      16#01#, 16#04#];
+
+   --  1.2.840.113583.1.1.8, Adobe's revocation information archive, a signed
+   --  attribute of PDF signatures (ISO 32000-2 12.8.3.3.2).
+   Adobe_Revocation_Info_Archival : constant Octets :=
+     [16#2A#, 16#86#, 16#48#, 16#86#, 16#F7#, 16#2F#, 16#01#, 16#01#, 16#08#];
+
+   --  Legacy SHA-1 signature algorithms, recognised so that old signatures
+   --  can be named and reported, never produced.
+   SHA1_With_RSA : constant Octets :=
+     [16#2A#, 16#86#, 16#48#, 16#86#, 16#F7#, 16#0D#, 16#01#, 16#01#, 16#05#];
+   ECDSA_With_SHA1 : constant Octets :=
+     [16#2A#, 16#86#, 16#48#, 16#CE#, 16#3D#, 16#04#, 16#01#];
    Key_Bag : constant Octets :=
      [16#2A#, 16#86#, 16#48#, 16#86#, 16#F7#, 16#0D#, 16#01#, 16#0C#, 16#0A#, 16#01#, 16#01#];
    Shrouded_Key_Bag : constant Octets :=

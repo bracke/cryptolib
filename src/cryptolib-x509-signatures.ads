@@ -111,6 +111,30 @@ package CryptoLib.X509.Signatures is
       Parameters : CryptoLib.ASN1.Octets := Empty_Parameters)
       return Verification_Result;
 
+   --  Is this signature that public key's over a message with this digest?
+   --
+   --  For a signature over a digest the caller took, as a CMS signer's is
+   --  (RFC 5652 5.4): the message may be a document too large to hold, or
+   --  under SHA-1, which nothing here hashes for signing. The scheme follows
+   --  from the key: RSASSA-PKCS1-v1_5 for an RSA key, ECDSA for a P-256,
+   --  P-384 or P-521 key. Ed25519, Ed448 and RSA-PSS sign the message itself
+   --  rather than a digest of it and give Unsupported_Algorithm here.
+   --  @param Digest the digest of the signed message
+   --  @param Kind which digest it is; SHA-1 is accepted, and whether it is
+   --  strong enough is the caller's decision
+   --  @param Signature the signature value: the RSA block, or a DER
+   --  ECDSA-Sig-Value
+   --  @param Key_Kind what kind of key Public_Key is
+   --  @param Public_Key the key itself, as a SubjectPublicKeyInfo carries it
+   --  @return Valid only when the signature verifies
+   function Verify_Digest_With_Key
+     (Digest     : CryptoLib.ASN1.Octets;
+      Kind       : CryptoLib.RSA.Digest_Algorithm;
+      Signature  : CryptoLib.ASN1.Octets;
+      Key_Kind   : Public_Key_Algorithm;
+      Public_Key : CryptoLib.ASN1.Octets)
+      return Verification_Result;
+
    --  Which hash an RSASSA-PSS signature was made with. Re-exported so a
    --  caller can name one without depending on CryptoLib.RSA directly.
    subtype PSS_Hash is CryptoLib.RSA.Hash_Algorithm;

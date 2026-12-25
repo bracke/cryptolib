@@ -62,6 +62,7 @@ package CryptoLib.X509.Extensions is
       Code_Signing     : Boolean := False;
       Email_Protection : Boolean := False;
       OCSP_Signing     : Boolean := False;
+      Time_Stamping    : Boolean := False;
       Has_Unrecognised : Boolean := False;
    end record;
 

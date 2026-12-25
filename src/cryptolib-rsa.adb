@@ -18,6 +18,12 @@ package body CryptoLib.RSA is
    --  better checked against a reference than recomputed. Each was derived
    --  from the DigestInfo definition and then confirmed against the block
    --  OpenSSL actually produces.
+   --  RFC 8017 9.2, note 1: the DigestInfo of SHA-1, for verifying the
+   --  legacy signatures that Verify_PKCS1_V1_5_Digest accepts by name.
+   SHA1_Prefix : constant Octets :=
+     [16#30#, 16#21#, 16#30#, 16#09#, 16#06#, 16#05#, 16#2B#, 16#0E#,
+      16#03#, 16#02#, 16#1A#, 16#05#, 16#00#, 16#04#, 16#14#];
+
    SHA256_Prefix : constant Octets :=
      [16#30#, 16#31#, 16#30#, 16#0D#, 16#06#, 16#09#, 16#60#, 16#86#,
       16#48#, 16#01#, 16#65#, 16#03#, 16#04#, 16#02#, 16#01#, 16#05#,
@@ -283,6 +289,73 @@ package body CryptoLib.RSA is
          end;
       end;
    end Verify_PKCS1_V1_5;
+
+   function Verify_PKCS1_V1_5_Digest
+     (Modulus   : Octets;
+      Exponent  : Octets;
+      Kind      : Digest_Algorithm;
+      Digest    : Octets;
+      Signature : Octets)
+      return CryptoLib.Errors.Status
+   is
+      Prefix : constant Octets :=
+        (case Kind is
+            when SHA1_Digest   => SHA1_Prefix,
+            when SHA256_Digest => SHA256_Prefix,
+            when SHA384_Digest => SHA384_Prefix,
+            when SHA512_Digest => SHA512_Prefix);
+      Width  : constant Natural :=
+        (case Kind is
+            when SHA1_Digest   => 20,
+            when SHA256_Digest => 32,
+            when SHA384_Digest => 48,
+            when SHA512_Digest => 64);
+      Mod_First : constant Offset := Value_First (Modulus);
+      Exp_First : constant Offset := Value_First (Exponent);
+   begin
+      if Natural (Digest'Length) /= Width
+        or else Mod_First > Modulus'Last or else Exp_First > Exponent'Last
+      then
+         return CryptoLib.Errors.Handshake_Failed;
+      end if;
+
+      declare
+         N : constant Octets := Modulus (Mod_First .. Modulus'Last);
+         E : constant Octets := Exponent (Exp_First .. Exponent'Last);
+         K : constant Natural := Natural (N'Length);
+         Block_Length : constant Natural := Natural (Prefix'Length) + Width;
+      begin
+         --  The same refusals as Verify_PKCS1_V1_5, for the same reasons.
+         if N (N'Last) mod 2 = 0
+           or else Natural (Signature'Length) /= K
+           or else not Less_Than (Signature, N)
+           or else K < Block_Length + 11
+         then
+            return CryptoLib.Errors.Handshake_Failed;
+         end if;
+
+         declare
+            Recovered : constant Octets :=
+              CryptoLib.Modexp.Mod_Exp (Signature, E, N);
+            Expected  : Octets (1 .. Offset (K)) := [others => 16#FF#];
+            Tail      : constant Offset := Offset (K - Block_Length);
+         begin
+            --  The fully determined block: 00 01, padding, 00, the DigestInfo.
+            Expected (1) := 16#00#;
+            Expected (2) := 16#01#;
+            Expected (Tail) := 16#00#;
+            Expected (Tail + 1 .. Tail + Prefix'Length) := Prefix;
+            Expected (Tail + Prefix'Length + 1 .. Expected'Last) := Digest;
+            if Recovered'Length /= Expected'Length then
+               return CryptoLib.Errors.Internal_Error;
+            end if;
+            if CryptoLib.Constant_Time.Equal (Recovered, Expected) then
+               return CryptoLib.Errors.Ok;
+            end if;
+            return CryptoLib.Errors.Authentication_Failed;
+         end;
+      end;
+   end Verify_PKCS1_V1_5_Digest;
 
    function Verify_PSS
      (Modulus     : Octets;

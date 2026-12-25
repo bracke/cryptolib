@@ -489,13 +489,15 @@ package body CryptoLib.ECDSA is
    --  The verification is the same on every curve; only the parameters
    --  differ. Kept as one body so that a fix to it cannot reach one curve and
    --  miss another.
-   function Verify_Raw
-     (Cv            : Curve_Data;
-      Digest        : Digest_Id;
-      Public_Point  : Stream_Element_Array;
-      Message_Bytes : Stream_Element_Array;
-      R_Bytes       : Stream_Element_Array;
-      S_Bytes       : Stream_Element_Array) return Status
+   --  Verification from the message's digest, already taken and reduced
+   --  to the order's width (Hash_Data): the whole of ECDSA verification but
+   --  the hashing.
+   function Verify_Hashed
+     (Cv           : Curve_Data;
+      Hash         : Stream_Element_Array;
+      Public_Point : Stream_Element_Array;
+      R_Bytes      : Stream_Element_Array;
+      S_Bytes      : Stream_Element_Array) return Status
    is
       Length : constant Stream_Element_Offset :=
         Stream_Element_Offset (Cv.Byte_Length);
@@ -608,8 +610,6 @@ package body CryptoLib.ECDSA is
          Z => One_Mont (Cv.Field));
 
       declare
-         Hash    : constant Stream_Element_Array :=
-           Hash_Data (Cv, Digest, Message_Bytes);
          H_Value : constant Element :=
            Add (Cv.Order, From_Bytes (Cv.Order, Hash), Zero);
          S_Inv   : constant Element :=
@@ -643,6 +643,20 @@ package body CryptoLib.ECDSA is
          end if;
          return Authentication_Failed;
       end;
+   end Verify_Hashed;
+
+   function Verify_Raw
+     (Cv            : Curve_Data;
+      Digest        : Digest_Id;
+      Public_Point  : Stream_Element_Array;
+      Message_Bytes : Stream_Element_Array;
+      R_Bytes       : Stream_Element_Array;
+      S_Bytes       : Stream_Element_Array) return Status
+   is
+   begin
+      return Verify_Hashed
+        (Cv, Hash_Data (Cv, Digest, Message_Bytes), Public_Point, R_Bytes,
+         S_Bytes);
    end Verify_Raw;
 
    function Verify_Signature
@@ -662,6 +676,34 @@ package body CryptoLib.ECDSA is
       return Verify_Raw
         (Cv, Digest, Public_Point, Message_Bytes, R_Bytes, S_Bytes);
    end Verify_Signature;
+
+   function Verify_Digest
+     (Curve         : Curve_Id;
+      Digest_Bytes  : Stream_Element_Array;
+      Public_Point  : Stream_Element_Array;
+      R_Bytes       : Stream_Element_Array;
+      S_Bytes       : Stream_Element_Array) return Status
+   is
+      Cv   : constant Curve_Data :=
+        (case Curve is
+            when Nistp256 => P256_Curve,
+            when Nistp384 => P384_Curve,
+            when Nistp521 => P521_Curve);
+      Wide : constant Stream_Element_Offset :=
+        Stream_Element_Offset (Cv.Byte_Length);
+   begin
+      if Digest_Bytes'Length = 0 then
+         return Handshake_Failed;
+      end if;
+      --  The leftmost bits of the digest, as Hash_Data takes them.
+      if Digest_Bytes'Length <= Wide then
+         return Verify_Hashed
+           (Cv, Digest_Bytes, Public_Point, R_Bytes, S_Bytes);
+      end if;
+      return Verify_Hashed
+        (Cv, Digest_Bytes (Digest_Bytes'First .. Digest_Bytes'First + Wide - 1),
+         Public_Point, R_Bytes, S_Bytes);
+   end Verify_Digest;
 
    function Verify_Nistp256_Raw
      (Public_Point  : Stream_Element_Array;

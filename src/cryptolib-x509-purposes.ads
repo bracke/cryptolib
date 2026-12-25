@@ -26,7 +26,8 @@ package CryptoLib.X509.Purposes is
       Code_Signing,
       Email_Protection,
       Certificate_Authority,
-      OCSP_Signing);
+      OCSP_Signing,
+      Time_Stamping);
 
    type Purpose_Result is
      (Permitted,

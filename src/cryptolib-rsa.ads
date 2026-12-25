@@ -93,6 +93,38 @@ package CryptoLib.RSA is
       Signature : Ada.Streams.Stream_Element_Array)
       return CryptoLib.Errors.Status;
 
+   --  Which digest a DigestInfo names, for verification from a digest.
+   --
+   --  Separate from Hash_Algorithm, which says what this package hashes and
+   --  signs with: SHA-1 is here so that old signatures can be checked and
+   --  reported as made with it, never so that new ones are made.
+   type Digest_Algorithm is (SHA1_Digest, SHA256_Digest, SHA384_Digest, SHA512_Digest);
+
+   --  Is this signature the given RSA public key's over a message with this
+   --  digest, under RSASSA-PKCS1-v1_5?
+   --
+   --  For a caller that hashed the message itself: a document too large to
+   --  hold, or a signature over a digest computed elsewhere, as a CMS
+   --  signature without signed attributes is (RFC 5652 5.4). The expected
+   --  block is built from Kind's DigestInfo and Digest and compared whole, as
+   --  Verify_PKCS1_V1_5 does. Whether Kind is strong enough is the caller's
+   --  decision; SHA-1 is accepted by name only.
+   --  @param Modulus the public modulus n, unsigned big-endian
+   --  @param Exponent the public exponent e, unsigned big-endian
+   --  @param Kind which digest Digest is
+   --  @param Digest the message's digest, exactly as long as Kind's
+   --  @param Signature the signature, exactly as long as the modulus
+   --  @return Ok when the signature verifies, Authentication_Failed when it
+   --          does not, Handshake_Failed when an argument cannot be used, as
+   --          for Verify_PKCS1_V1_5, or the digest has the wrong length
+   function Verify_PKCS1_V1_5_Digest
+     (Modulus   : Ada.Streams.Stream_Element_Array;
+      Exponent  : Ada.Streams.Stream_Element_Array;
+      Kind      : Digest_Algorithm;
+      Digest    : Ada.Streams.Stream_Element_Array;
+      Signature : Ada.Streams.Stream_Element_Array)
+      return CryptoLib.Errors.Status;
+
    --  Is this signature the given RSA public key's, under RSASSA-PSS?
    --
    --  PSS carries its own parameters -- which hash, which mask generation

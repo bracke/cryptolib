@@ -499,6 +499,101 @@ package body CryptoLib.X509.Signatures is
       end;
    end Verify_With_Key;
 
+   function Verify_Digest_With_Key
+     (Digest     : CryptoLib.ASN1.Octets;
+      Kind       : CryptoLib.RSA.Digest_Algorithm;
+      Signature  : CryptoLib.ASN1.Octets;
+      Key_Kind   : Public_Key_Algorithm;
+      Public_Key : CryptoLib.ASN1.Octets)
+      return Verification_Result
+   is
+   begin
+      if Digest'Length = 0 or else Signature'Length = 0
+        or else Public_Key'Length = 0
+      then
+         return Missing_Input;
+      end if;
+
+      case Key_Kind is
+         when RSA =>
+            declare
+               Mod_First : Ada.Streams.Stream_Element_Offset;
+               Mod_Last  : Ada.Streams.Stream_Element_Offset;
+               Exp_First : Ada.Streams.Stream_Element_Offset;
+               Exp_Last  : Ada.Streams.Stream_Element_Offset;
+               Ok        : Boolean;
+            begin
+               Split_RSA_Key
+                 (Public_Key, Mod_First, Mod_Last, Exp_First, Exp_Last, Ok);
+               if not Ok then
+                  return Malformed_Signature;
+               end if;
+               declare
+                  Outcome : constant CryptoLib.Errors.Status :=
+                    CryptoLib.RSA.Verify_PKCS1_V1_5_Digest
+                      (Modulus   => Public_Key (Mod_First .. Mod_Last),
+                       Exponent  => Public_Key (Exp_First .. Exp_Last),
+                       Kind      => Kind,
+                       Digest    => Digest,
+                       Signature => Signature);
+               begin
+                  if Outcome = CryptoLib.Errors.Ok then
+                     return Valid;
+                  elsif Outcome = CryptoLib.Errors.Authentication_Failed then
+                     return Invalid_Signature;
+                  else
+                     return Malformed_Signature;
+                  end if;
+               end;
+            end;
+
+         when ECDSA_P256 | ECDSA_P384 | ECDSA_P521 =>
+            declare
+               Curve : constant CryptoLib.ECDSA.Curve_Id :=
+                 (case Key_Kind is
+                     when ECDSA_P256 => CryptoLib.ECDSA.Nistp256,
+                     when ECDSA_P384 => CryptoLib.ECDSA.Nistp384,
+                     when others     => CryptoLib.ECDSA.Nistp521);
+               Point_Length : constant Natural :=
+                 (case Key_Kind is
+                     when ECDSA_P256 => P256_Point,
+                     when ECDSA_P384 => P384_Point,
+                     when others     => P521_Point);
+               Width : constant Ada.Streams.Stream_Element_Offset :=
+                 (case Key_Kind is
+                     when ECDSA_P256 => P256_Component,
+                     when ECDSA_P384 => P384_Component,
+                     when others     => P521_Component);
+               R  : Ada.Streams.Stream_Element_Array (1 .. Width);
+               S  : Ada.Streams.Stream_Element_Array (1 .. Width);
+               Ok : Boolean;
+            begin
+               if Natural (Public_Key'Length) /= Point_Length
+                 or else Public_Key (Public_Key'First) /= 16#04#
+               then
+                  return Malformed_Signature;
+               end if;
+               Split_ECDSA_Signature (Signature, R, S, Ok);
+               if not Ok then
+                  return Malformed_Signature;
+               end if;
+               if CryptoLib.ECDSA.Verify_Digest
+                    (Curve        => Curve,
+                     Digest_Bytes => Digest,
+                     Public_Point => Public_Key,
+                     R_Bytes      => R,
+                     S_Bytes      => S) = CryptoLib.Errors.Ok
+               then
+                  return Valid;
+               end if;
+               return Invalid_Signature;
+            end;
+
+         when others =>
+            return Unsupported_Algorithm;
+      end case;
+   end Verify_Digest_With_Key;
+
    function Verify_Signed_Data
      (Signed    : CryptoLib.ASN1.Octets;
       Signature : CryptoLib.ASN1.Octets;
