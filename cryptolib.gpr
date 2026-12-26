@@ -22,6 +22,17 @@ project Cryptolib is
      external ("CRYPTOLIB_LIBRARY_TYPE", external ("LIBRARY_TYPE", "static"));
    for Library_Kind use Library_Type;
 
+   --  The Windows entropy source calls BCryptGenRandom. Its Linker_Options
+   --  pragma reaches the link of a program, not that of a shared library.
+   case Cryptolib_Config.Alire_Host_OS is
+      when "windows" =>
+         case Library_Type is
+            when "relocatable" => for Library_Options use ("-lbcrypt");
+            when others => null;
+         end case;
+      when others => null;
+   end case;
+
    package Compiler is
       for Default_Switches ("Ada") use Cryptolib_Config.Ada_Compiler_Switches & ("-gnat2022", "-gnatyM120", "-gnatX", "-gnatwU");
       --  ChaCha20's rounds: arithmetic only, and slow at the debug level the
