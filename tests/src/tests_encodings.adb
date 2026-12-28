@@ -2097,7 +2097,54 @@ package body Tests_Encodings is
                    & X509C.Subject_Common_Name (Leaf));
             Check (X509C.Subject_Common_Name (Issuer) = "rsa-test-ca",
                    "and so does its issuer");
+
+            --  The RSA key's parts are read through the bundle: the modulus
+            --  is the one the leaf certifies, and the secret parts have the
+            --  sizes a key of that modulus has.
+            declare
+               N   : constant Ada.Streams.Stream_Element_Array :=
+                 P12.RSA_Modulus (Item);
+               Key : constant Ada.Streams.Stream_Element_Array :=
+                 X509C.Public_Key (Leaf);
+               Found : Boolean := False;
+            begin
+               for I in Key'First .. Key'Last - N'Length + 1 loop
+                  Found := Found or else Key (I .. I + N'Length - 1) = N;
+               end loop;
+               Check (N'Length >= 256 and then Found,
+                      "the bundle's RSA modulus is the leaf's");
+               Check (P12.RSA_Exponent (Item)'Length in 1 .. 4
+                      and then P12.RSA_Private_Exponent (Item)'Length
+                                 in N'Length - 8 .. N'Length
+                      and then P12.RSA_Prime_P (Item)'Length
+                                 in N'Length / 2 - 4 .. N'Length / 2 + 1
+                      and then P12.RSA_Prime_Q (Item)'Length
+                                 in N'Length / 2 - 4 .. N'Length / 2 + 1
+                      and then P12.RSA_Exponent_P (Item)'Length > 0
+                      and then P12.RSA_Exponent_Q (Item)'Length > 0
+                      and then P12.RSA_Coefficient (Item)'Length > 0,
+                      "and its other parts have a key's sizes");
+            end;
          end;
+      end;
+
+      --  A bundle with no RSA key gives none of the RSA parts.
+      declare
+         Text : constant String := To_String (Bundle);
+         Raw  : Ada.Streams.Stream_Element_Array
+           (1 .. Ada.Streams.Stream_Element_Offset (Text'Length));
+         Item : P12.Bundle;
+         St   : P12.Open_Status;
+      begin
+         for I in Text'Range loop
+            Raw (Ada.Streams.Stream_Element_Offset (I - Text'First + 1)) :=
+              Character'Pos (Text (I));
+         end loop;
+         P12.Open (Raw, "secret", CryptoLib.ASN1.Default_Limits, Item, St);
+         Check (St = P12.Ok and then P12.RSA_Modulus (Item)'Length = 0
+                and then P12.RSA_Private_Exponent (Item)'Length = 0
+                and then P12.RSA_Prime_P (Item)'Length = 0,
+                "a P-384 bundle gives no RSA parts");
       end;
    end Check_PKCS12;
 

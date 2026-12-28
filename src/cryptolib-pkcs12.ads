@@ -131,6 +131,70 @@ package CryptoLib.PKCS12 is
    --  @return the scalar or seed, empty when there is none
    function Private_Value (Item : Bundle) return Octets;
 
+   --  The modulus of an RSA key, as CryptoLib.PKCS8.RSA_Modulus gives it.
+   --
+   --  Lets a caller sign with an RSA key a bundle carried, which Private_Value
+   --  does not give. Valid only while the bundle is, like the key it reads.
+   --  @param Item the bundle to inspect
+   --  @return the octets, empty when the bundle holds no RSA key
+   function RSA_Modulus (Item : Bundle) return Octets;
+
+   --  The public exponent of an RSA key.
+   --
+   --  Lets a caller sign with an RSA key a bundle carried, which Private_Value
+   --  does not give. Valid only while the bundle is, like the key it reads.
+   --  @param Item the bundle to inspect
+   --  @return the octets, empty when the bundle holds no RSA key
+   function RSA_Exponent (Item : Bundle) return Octets;
+
+   --  The private exponent d of an RSA key. Secret, as Private_Value is.
+   --
+   --  Lets a caller sign with an RSA key a bundle carried, which Private_Value
+   --  does not give. Valid only while the bundle is, like the key it reads.
+   --  @param Item the bundle to inspect
+   --  @return the octets, empty when the bundle holds no RSA key
+   function RSA_Private_Exponent (Item : Bundle) return Octets;
+
+   --  The prime p of an RSA key. Secret.
+   --
+   --  Lets a caller sign with an RSA key a bundle carried, which Private_Value
+   --  does not give. Valid only while the bundle is, like the key it reads.
+   --  @param Item the bundle to inspect
+   --  @return the octets, empty when the bundle holds no RSA key
+   function RSA_Prime_P (Item : Bundle) return Octets;
+
+   --  The prime q of an RSA key. Secret.
+   --
+   --  Lets a caller sign with an RSA key a bundle carried, which Private_Value
+   --  does not give. Valid only while the bundle is, like the key it reads.
+   --  @param Item the bundle to inspect
+   --  @return the octets, empty when the bundle holds no RSA key
+   function RSA_Prime_Q (Item : Bundle) return Octets;
+
+   --  d modulo p - 1 of an RSA key. Secret.
+   --
+   --  Lets a caller sign with an RSA key a bundle carried, which Private_Value
+   --  does not give. Valid only while the bundle is, like the key it reads.
+   --  @param Item the bundle to inspect
+   --  @return the octets, empty when the bundle holds no RSA key
+   function RSA_Exponent_P (Item : Bundle) return Octets;
+
+   --  d modulo q - 1 of an RSA key. Secret.
+   --
+   --  Lets a caller sign with an RSA key a bundle carried, which Private_Value
+   --  does not give. Valid only while the bundle is, like the key it reads.
+   --  @param Item the bundle to inspect
+   --  @return the octets, empty when the bundle holds no RSA key
+   function RSA_Exponent_Q (Item : Bundle) return Octets;
+
+   --  q inverse modulo p of an RSA key. Secret.
+   --
+   --  Lets a caller sign with an RSA key a bundle carried, which Private_Value
+   --  does not give. Valid only while the bundle is, like the key it reads.
+   --  @param Item the bundle to inspect
+   --  @return the octets, empty when the bundle holds no RSA key
+   function RSA_Coefficient (Item : Bundle) return Octets;
+
    --  Overwrite what the bundle holds now rather than at end of scope.
    --  @param Item the bundle to scrub
    procedure Wipe (Item : in out Bundle);

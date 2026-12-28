@@ -694,4 +694,44 @@ package body CryptoLib.PKCS12 is
        then CryptoLib.PKCS8.Private_Value (Item.Key)
        else Empty_Octets);
 
+   function RSA_Modulus (Item : Bundle) return Octets
+   is (if Item.Present and then Item.Has_Key
+       then CryptoLib.PKCS8.RSA_Modulus (Item.Key)
+       else Empty_Octets);
+
+   function RSA_Exponent (Item : Bundle) return Octets
+   is (if Item.Present and then Item.Has_Key
+       then CryptoLib.PKCS8.RSA_Exponent (Item.Key)
+       else Empty_Octets);
+
+   function RSA_Private_Exponent (Item : Bundle) return Octets
+   is (if Item.Present and then Item.Has_Key
+       then CryptoLib.PKCS8.RSA_Private_Exponent (Item.Key)
+       else Empty_Octets);
+
+   function RSA_Prime_P (Item : Bundle) return Octets
+   is (if Item.Present and then Item.Has_Key
+       then CryptoLib.PKCS8.RSA_Prime_P (Item.Key)
+       else Empty_Octets);
+
+   function RSA_Prime_Q (Item : Bundle) return Octets
+   is (if Item.Present and then Item.Has_Key
+       then CryptoLib.PKCS8.RSA_Prime_Q (Item.Key)
+       else Empty_Octets);
+
+   function RSA_Exponent_P (Item : Bundle) return Octets
+   is (if Item.Present and then Item.Has_Key
+       then CryptoLib.PKCS8.RSA_Exponent_P (Item.Key)
+       else Empty_Octets);
+
+   function RSA_Exponent_Q (Item : Bundle) return Octets
+   is (if Item.Present and then Item.Has_Key
+       then CryptoLib.PKCS8.RSA_Exponent_Q (Item.Key)
+       else Empty_Octets);
+
+   function RSA_Coefficient (Item : Bundle) return Octets
+   is (if Item.Present and then Item.Has_Key
+       then CryptoLib.PKCS8.RSA_Coefficient (Item.Key)
+       else Empty_Octets);
+
 end CryptoLib.PKCS12;

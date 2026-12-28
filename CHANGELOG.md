@@ -14,6 +14,9 @@ commits; each of those says what it changed.
 
 ### Added
 
+- `CryptoLib.PKCS12` gives a bundle's RSA key: `RSA_Modulus`,
+  `RSA_Exponent`, `RSA_Private_Exponent`, the primes and the CRT values, as
+  `CryptoLib.PKCS8` does for a key on its own, so a bundle's RSA key can sign.
 - `CryptoLib.CMS`, CMS SignedData (RFC 5652) in DER or BER, with signer
   verification from the content's digest, and `CryptoLib.Timestamps`, RFC 3161
   time-stamp tokens. For PDF signatures and document time stamps. An Ed25519
